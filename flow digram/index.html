@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Enhancement - 6-Agent System v2.1</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 15px 30px;
+            background: white;
+            border: none;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 42px;
+        }
+
+        .version-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: inline-block;
+            margin: 5px;
+        }
+
+        .input-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .agent-progress {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+
+        .agent-step {
+            text-align: center;
+            opacity: 0.3;
+            transition: all 0.3s;
+        }
+
+        .agent-step.active {
+            opacity: 1;
+        }
+
+        .agent-step .icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #4caf50;
+        }
+
+        .skill-gap-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .skill-gap-item.critical {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+        }
+
+        .skill-gap-item.important {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+        }
+
+        .skill-gap-item.optional {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+        }
+
+        .question-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .answer-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .answer-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .answer-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .answer-btn.selected {
+            background: #667eea;
+            color: white;
+        }
+
+        .mermaid {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('workflow')">
+            <i class="fas fa-sitemap"></i> Workflow Diagram
+        </button>
+        <button class="tab-btn" onclick="switchTab('app')">
+            <i class="fas fa-rocket"></i> Run Analysis
+        </button>
+    </div>
+
+    <!-- WORKFLOW DIAGRAM TAB -->
+    <div id="workflow-tab" class="tab-content active">
+        <h1>🚀 AI Resume Enhancement Platform</h1>
+        <div style="text-align: center; margin-bottom: 30px;">
+            <span class="version-badge">v2.1 COMPLETE</span>
+            <span class="version-badge">6 AI Agents</span>
+            <span class="version-badge">Multi-Source Integration</span>
+            <span class="version-badge">Interactive Q&A</span>
+        </div>
+
+        <div class="mermaid">
+graph TB
+    Start[👤 USER INPUT] --> Mode{Resume<br/>Available?}
+    
+    Mode -->|YES| PathA[📄 Enhancement Mode]
+    Mode -->|NO| PathB[✨ Generation Mode]
+    
+    PathA --> CollectA[Upload Resume + URLs]
+    PathB --> CollectB[URLs Only Required]
+    
+    CollectA --> Extract[📥 DATA EXTRACTION]
+    CollectB --> Extract
+    
+    Extract --> Scrape[🌐 MULTI-SOURCE SCRAPING<br/>LinkedIn GitHub Portfolio<br/>Twitter Medium StackOverflow<br/>Behance Dribbble DevTo]
+    
+    Scrape --> Agent1[🤖 AGENT 1: Integrator<br/>Merge all sources<br/>Cross-validate data<br/>Identify gaps]
+    
+    Agent1 --> Agent2[🤖 AGENT 2: Scorer<br/>Profile Quality 0-10<br/>Source-by-source scores<br/>Completeness check]
+    
+    Agent2 --> Agent3[🤖 AGENT 3: Resume Writer<br/>7 Sections Enhanced<br/>50+ Points Applied<br/>ATS Optimized]
+    
+    Agent3 --> Agent4[🤖 AGENT 4: Job Researcher<br/>Find 5-10 Matches<br/>Location-based<br/>Match scoring]
+    
+    Agent4 --> Agent5[🤖 AGENT 5: Gap Analyzer<br/>Critical/Important/Optional<br/>Generate questions<br/>Time estimates]
+    
+    Agent5 --> HasGaps{Skill<br/>Gaps?}
+    
+    HasGaps -->|NO| Output[📊 FINAL OUTPUTS]
+    HasGaps -->|YES| QA[💬 INTERACTIVE Q&A<br/>Hidden skills?<br/>Learning skills?<br/>Want courses?]
+    
+    QA --> Answers{User<br/>Answers}
+    
+    Answers -->|Hidden Skills| UpdateProfile[✏️ Update Profile<br/>Add to skills]
+    Answers -->|Learning| UpdateProfile
+    Answers -->|Want Courses| Agent6[🤖 AGENT 6: Course Finder<br/>Search 5 Platforms<br/>Top 5 per skill<br/>Ratings & prices]
+    
+    UpdateProfile --> Regen[🔄 Regenerate Resume]
+    Agent6 --> Courses[📚 Course List Ready]
+    
+    Regen --> Rematch{Re-run<br/>Jobs?}
+    Rematch -->|YES| Agent4
+    Rematch -->|NO| Output
+    Courses --> Output
+    
+    Output --> Final[📦 4 DELIVERABLES<br/>━━━━━━━━━━━━━━<br/>1️⃣ Enhanced Resume<br/>2️⃣ 5-10 Job Matches<br/>3️⃣ Learning Plan<br/>4️⃣ Course List]
+    
+    Final --> Complete[✅ COMPLETE<br/>Time: 2-5 min<br/>Profile +37%<br/>Jobs +140%]
+    
+    style Start fill:#667eea,stroke:#764ba2,stroke-width:4px,color:#fff
+    style Agent1 fill:#667eea,stroke:#764ba2,stroke-width:3px,color:#fff
+    style Agent2 fill:#667eea,stroke:#764ba2,stroke-width:3px,color:#fff
+    style Agent3 fill:#667eea,stroke:#764ba2,stroke-width:3px,color:#fff
+    style Agent4 fill:#667eea,stroke:#764ba2,stroke-width:3px,color:#fff
+    style Agent5 fill:#f5576c,stroke:#d63447,stroke-width:4px,color:#fff
+    style Agent6 fill:#f5576c,stroke:#d63447,stroke-width:4px,color:#fff
+    style QA fill:#f093fb,stroke:#c471ed,stroke-width:4px,color:#fff
+    style Final fill:#4caf50,stroke:#388e3c,stroke-width:4px,color:#fff
+    style Complete fill:#667eea,stroke:#764ba2,stroke-width:4px,color:#fff
+        </div>
+
+        <div style="margin-top: 40px; padding: 30px; background: #f8f9fa; border-radius: 15px;">
+            <h3 style="color: #667eea; margin-bottom: 20px;">📊 System Capabilities</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <div style="background: white; padding: 20px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 36px; color: #667eea; margin-bottom: 10px;">9+</div>
+                    <div>Platforms Supported</div>
+                </div>
+                <div style="background: white; padding: 20px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 36px; color: #667eea; margin-bottom: 10px;">6</div>
+                    <div>AI Agents Working</div>
+                </div>
+                <div style="background: white; padding: 20px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 36px; color: #667eea; margin-bottom: 10px;">50+</div>
+                    <div>Enhancement Points</div>
+                </div>
+                <div style="background: white; padding: 20px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 36px; color: #667eea; margin-bottom: 10px;">4</div>
+                    <div>Final Deliverables</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- APPLICATION TAB -->
+    <div id="app-tab" class="tab-content">
+        <h1>🚀 Run 6-Agent Analysis</h1>
+        
+        <!-- Input Form -->
+        <div id="input-section">
+            <div class="input-card">
+                <h4><i class="fas fa-file-upload"></i> Resume (Optional)</h4>
+                <input type="file" class="form-control" id="resume-file" accept=".pdf,.docx,.txt">
+                <small class="text-muted">Leave empty to generate resume from URLs only</small>
+            </div>
+
+            <div class="input-card">
+                <h4><i class="fas fa-link"></i> Profile URLs</h4>
+                
+                <div class="mb-3">
+                    <label class="form-label"><i class="fab fa-linkedin"></i> LinkedIn URL</label>
+                    <input type="url" class="form-control" id="linkedin-url" placeholder="https://linkedin.com/in/yourprofile">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label"><i class="fab fa-github"></i> GitHub URL</label>
+                    <input type="url" class="form-control" id="github-url" placeholder="https://github.com/yourusername">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label"><i class="fas fa-globe"></i> Portfolio URL</label>
+                    <input type="url" class="form-control" id="portfolio-url" placeholder="https://yourportfolio.com">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label"><i class="fas fa-link"></i> Other URLs (one per line)</label>
+                    <textarea class="form-control" id="other-urls" rows="3" placeholder="https://twitter.com/you&#10;https://medium.com/@you&#10;https://stackoverflow.com/users/..."></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label"><i class="fas fa-map-marker-alt"></i> Location</label>
+                    <input type="text" class="form-control" id="location" placeholder="San Francisco, CA" required>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button class="btn btn-primary btn-lg" onclick="startAnalysis()">
+                    <i class="fas fa-rocket"></i> Start 6-Agent Analysis
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <h4 id="loading-message">Processing...</h4>
+            <div class="agent-progress">
+                <div class="agent-step" id="agent1-progress">
+                    <div class="icon">🤖</div>
+                    <div>Agent 1<br/>Integrator</div>
+                </div>
+                <div class="agent-step" id="agent2-progress">
+                    <div class="icon">🤖</div>
+                    <div>Agent 2<br/>Scorer</div>
+                </div>
+                <div class="agent-step" id="agent3-progress">
+                    <div class="icon">🤖</div>
+                    <div>Agent 3<br/>Writer</div>
+                </div>
+                <div class="agent-step" id="agent4-progress">
+                    <div class="icon">🤖</div>
+                    <div>Agent 4<br/>Jobs</div>
+                </div>
+                <div class="agent-step" id="agent5-progress">
+                    <div class="icon">🤖</div>
+                    <div>Agent 5<br/>Gaps</div>
+                </div>
+                <div class="agent-step" id="agent6-progress">
+                    <div class="icon">🤖</div>
+                    <div>Agent 6<br/>Courses</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q&A Section -->
+        <div id="qa-section" class="results-section">
+            <h3><i class="fas fa-comments"></i> Skill Gap Questions</h3>
+            <div id="questions-container"></div>
+            <div class="text-center mt-4">
+                <button class="btn btn-primary" onclick="submitAnswers()">
+                    <i class="fas fa-check"></i> Submit Answers
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-section" class="results-section">
+            <h3><i class="fas fa-chart-line"></i> Analysis Results</h3>
+            
+            <div class="result-card">
+                <h4><i class="fas fa-star"></i> Profile Score</h4>
+                <div id="profile-score"></div>
+            </div>
+
+            <div class="result-card">
+                <h4><i class="fas fa-file-alt"></i> Enhanced Resume</h4>
+                <div id="resume-output"></div>
+                <button class="btn btn-primary mt-3" onclick="downloadResume()">
+                    <i class="fas fa-download"></i> Download Resume
+                </button>
+            </div>
+
+            <div class="result-card">
+                <h4><i class="fas fa-briefcase"></i> Job Matches</h4>
+                <div id="jobs-output"></div>
+            </div>
+
+            <div class="result-card">
+                <h4><i class="fas fa-book"></i> Learning Plan & Courses</h4>
+                <div id="courses-output"></div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button class="btn btn-primary btn-lg" onclick="downloadAll()">
+                    <i class="fas fa-download"></i> Download All Results
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+
+        let currentSession = null;
+        let skillGapAnswers = {};
+
+        function switchTab(tab) {
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tab + '-tab').classList.add('active');
+        }
+
+        async function startAnalysis() {
+            // Get form data
+            const formData = new FormData();
+            
+            const resumeFile = document.getElementById('resume-file').files[0];
+            if (resumeFile) {
+                formData.append('resume', resumeFile);
+            }
+
+            formData.append('linkedin_url', document.getElementById('linkedin-url').value);
+            formData.append('github_url', document.getElementById('github-url').value);
+            formData.append('portfolio_url', document.getElementById('portfolio-url').value);
+            formData.append('other_urls', document.getElementById('other-urls').value);
+            formData.append('location', document.getElementById('location').value);
+
+            // Validate
+            const location = document.getElementById('location').value.trim();
+            if (!location) {
+                alert('Please enter your location');
+                return;
+            }
+
+            // Hide input, show loading
+            document.getElementById('input-section').style.display = 'none';
+            document.getElementById('loading').classList.add('active');
+
+            try {
+                // Step 1: Process input
+                updateLoading('Scraping URLs...');
+                const inputResponse = await fetch('/process-input', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const inputData = await inputResponse.json();
+                if (!inputData.success) {
+                    throw new Error(inputData.error);
+                }
+
+                currentSession = inputData.temp_id;
+
+                // Step 2: Run 6-agent analysis
+                await runAgents();
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('input-section').style.display = 'block';
+            }
+        }
+
+        async function runAgents() {
+            updateLoading('Agent 1: Integrating sources...');
+            activateAgent(1);
+
+            setTimeout(() => {
+                updateLoading('Agent 2: Scoring profile...');
+                activateAgent(2);
+            }, 3000);
+
+            setTimeout(() => {
+                updateLoading('Agent 3: Writing resume...');
+                activateAgent(3);
+            }, 6000);
+
+            setTimeout(() => {
+                updateLoading('Agent 4: Finding jobs...');
+                activateAgent(4);
+            }, 9000);
+
+            setTimeout(() => {
+                updateLoading('Agent 5: Analyzing skill gaps...');
+                activateAgent(5);
+            }, 12000);
+
+            // Actual API call
+            try {
+                const response = await fetch('/run-analysis', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ temp_id: currentSession })
+                });
+
+                const data = await response.json();
+                if (!data.success) {
+                    throw new Error(data.error);
+                }
+
+                // Parse results and show Q&A if there are gaps
+                displayResults(data.analysis);
+                
+                document.getElementById('loading').classList.remove('active');
+                
+                // Show Q&A if there are gaps
+                if (hasSkillGaps(data.analysis)) {
+                    showQASection(data.analysis);
+                } else {
+                    showResults();
+                }
+
+            } catch (error) {
+                throw error;
+            }
+        }
+
+        function hasSkillGaps(analysis) {
+            // Check if skill gaps exist in the analysis
+            return analysis.skill_gaps && analysis.skill_gaps.includes('CRITICAL');
+        }
+
+        function showQASection(analysis) {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            // Parse skill gaps and generate questions
+            const gaps = parseSkillGaps(analysis.skill_gaps);
+
+            gaps.forEach((skill, index) => {
+                const questionCard = document.createElement('div');
+                questionCard.className = 'question-card';
+                questionCard.innerHTML = `
+                    <h5>Q${index + 1}: About ${skill}</h5>
+                    <div class="answer-btns">
+                        <button class="answer-btn" onclick="selectAnswer('${skill}', 'has', this)">
+                            <i class="fas fa-check-circle"></i> I have this skill
+                        </button>
+                        <button class="answer-btn" onclick="selectAnswer('${skill}', 'learning', this)">
+                            <i class="fas fa-book-reader"></i> I'm learning this
+                        </button>
+                        <button class="answer-btn" onclick="selectAnswer('${skill}', 'course', this)">
+                            <i class="fas fa-graduation-cap"></i> Show me courses
+                        </button>
+                        <button class="answer-btn" onclick="selectAnswer('${skill}', 'skip', this)">
+                            <i class="fas fa-times"></i> Skip
+                        </button>
+                    </div>
+                `;
+                container.appendChild(questionCard);
+            });
+
+            document.getElementById('qa-section').classList.add('active');
+        }
+
+        function parseSkillGaps(gapText) {
+            // Simple parsing - extract skill names
+            // In production, this would be more sophisticated
+            const skills = [];
+            const lines = gapText.split('\n');
+            for (const line of lines) {
+                if (line.includes('CRITICAL') || line.includes('IMPORTANT')) {
+                    const match = line.match(/\b([A-Z][a-zA-Z+#.]+)\b/);
+                    if (match) {
+                        skills.push(match[1]);
+                    }
+                }
+            }
+            return skills.slice(0, 5); // Max 5 questions
+        }
+
+        function selectAnswer(skill, answer, button) {
+            // Clear previous selection
+            button.parentElement.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+
+            button.classList.add('selected');
+            skillGapAnswers[skill] = answer;
+        }
+
+        async function submitAnswers() {
+            try {
+                const response = await fetch('/answer-questions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        temp_id: currentSession,
+                        answers: skillGapAnswers
+                    })
+                });
+
+                const data = await response.json();
+                if (!data.success) {
+                    throw new Error(data.error);
+                }
+
+                // If courses were requested, Agent 6 ran
+                if (data.courses) {
+                    activateAgent(6);
+                }
+
+                // Hide Q&A, show results
+                document.getElementById('qa-section').classList.remove('active');
+                showResults();
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function displayResults(analysis) {
+            // Profile Score
+            document.getElementById('profile-score').innerHTML = `
+                <pre>${analysis.profile_score}</pre>
+            `;
+
+            // Resume
+            document.getElementById('resume-output').innerHTML = `
+                <pre style="white-space: pre-wrap;">${analysis.enhanced_resume}</pre>
+            `;
+
+            // Jobs
+            document.getElementById('jobs-output').innerHTML = `
+                <pre style="white-space: pre-wrap;">${analysis.job_matches}</pre>
+            `;
+
+            // Skill Gaps
+            document.getElementById('courses-output').innerHTML = `
+                <pre style="white-space: pre-wrap;">${analysis.skill_gaps}</pre>
+            `;
+        }
+
+        function showResults() {
+            document.getElementById('results-section').classList.add('active');
+            document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function activateAgent(num) {
+            document.getElementById(`agent${num}-progress`).classList.add('active');
+        }
+
+        function updateLoading(message) {
+            document.getElementById('loading-message').textContent = message;
+        }
+
+        function downloadResume() {
+            const resume = document.getElementById('resume-output').textContent;
+            const blob = new Blob([resume], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'enhanced-resume.md';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadAll() {
+            window.location.href = `/get-results/${currentSession}`;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Virtual environment
+venv/
+
+# Environment files
+.env
+.env.*
+
+# Uploads (DO NOT PUSH USER DATA)
+uploads/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# OS files
+.DS_Store
+Thumbs.db
